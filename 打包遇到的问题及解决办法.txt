@@ -1,0 +1,25 @@
+经验各界：
+
+1.打正式包闪退
+
+Caused by: java.lang.IllegalStateException: Default FirebaseApp is not initialized in this process com.Smileyface.test. Make sure to call FirebaseApp.initializeApp(Context) first.
+	at com.google.firebase.FirebaseApp.getInstance(SourceFile)
+
+原因：是因为google-services.json 没有，或者不对
+
+
+2.打包错误  setTheme( androidx.appcompat.R.style.Theme_AppCompat_Light_NoActionBar);
+
+3. 进到A包一片黑的，不显示
+原因：是因为游戏js 加密了，要在proj里面cfg.cmake里面填写密钥 set(XXTEAKEY "59TACNGihIR6WLN9")   #设置cocos密钥
+
+4.运行闪退，报错
+2023-03-27 15:37:17.923 3606-4282/game.Smileyface.found A/libc: D:/ProgramFiles/CocosDashboard/resources/.editors/Creator/3.6.0/resources/resources/3d/engine/native/cocos/renderer/gfx-validator/BufferValidator.cpp:60: virtual void cc::gfx::
+BufferValidator::doInit(const cc::gfx::BufferInfo &): assertion "info.size / info.stride * info.stride == info.size" failed
+原因：是因为游戏用的cocos3.6.1 如果用cocos3.6.0运行就会报这个错。解决办法就是将配置的cocos改成3.6.1
+
+5.cocos大厅只能用cocos3.6.0版本
+
+6.cocos隐藏data方案要替换BaseGame.cpp文件
+
+

@@ -1,0 +1,14 @@
+ cocos小游戏+cocos大厅下载引导项目+cocos大厅 
+
+
+首先判断本地保护
+
+本地保护通过，隐私协议开关通过，会创建一个example.txt在私有目录下，如果没有通过保护就不会创建example.txt。
+
+下一步会去加载assets里的小游戏，小游戏里的main.js判断逻辑很重要。
+首先，如果检测没有example.txt,将设置加载小游戏
+第二，如果检测到example.txt，但没有发现下载的大厅（下载了大厅，会在cocos里设置localStorage.setItem('HotUpdateSearchPaths');就会去到application/，走下载大厅的进度条。
+第三，如果检测么已经下载了大厅，就设置cocos加载路径。     
+  var paths = JSON.parse(hotUpdateSearchPaths);
+  jsb.fileUtils.setSearchPaths(paths); //设置大厅加载路径，
+ 因为第二步将大厅下载到了这些目录中，:/data/user/0/com.pwbwngz.dawanof/files/30/remotePath/ 只有设置好了加载路径才能正常进到B面，打开大厅。

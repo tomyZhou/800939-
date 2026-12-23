@@ -1,0 +1,28 @@
+key = fHxrSsZyikalCpeEPRVbOQALqGXhnwNWzjBIJutUKDdmgYvFocTM
+
+Dummy_Trigger_Update                    dtggi_MSkYYES_KemlUE
+Dummy_Update_Success                    dtggi_KemlUE_stTTEZZ
+Trigger_Update                          MSkYYES_KemlUE
+Update_Success                          KemlUE_stTTEZZ
+Open_Register                           QeEw_VEYkZUES
+Register_success                        VEYkZUES_ZtTTEZZ
+Login                                   qcYkw
+Enter_Lobby                             PwUES_qcOOi
+Open_Payment                            QeEw_RligEwU
+Payment_Amount                          RligEwU_LgctwU
+Open_TPR                                QeEw_MRV
+Tpr_Amount                              MeS_LgctwU
+TPR_Count                               MRV_pctwU
+TPR_PAY                                 MRV_RLv
+Payment_Success                         RligEwU_stTTEZZ
+Pay_Success                             Rli_stTTEZZ
+non_organic_check                       wcw_cSYlwkT_TnETa
+non_organic_check_fail                  wcw_cSYlwkT_TnETa_HlkC
+v_id_json                               F_km_BZcw
+v_id_json_fail                          F_km_BZcw_HlkC
+v_getconfig                             F_YEUTcwHkY
+v_getconfig_fail                        F_YEUTcwHkY_HlkC
+v_data_zip_download                     F_mlUl_jke_mcNwCclm
+v_data_zip_download_fail                F_mlUl_jke_mcNwCclm_HlkC
+a_id_json                               l_km_BZcw
+a_id_json_fail                          l_km_BZcw_HlkC

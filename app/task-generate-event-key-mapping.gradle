@@ -1,0 +1,102 @@
+/**
+ * 生成firebase 事件加密和 对应关系表
+ */
+task geneEventMappingTask {
+    doFirst {
+        def dictPath = rootDir.getAbsolutePath() + '/app/event-map.txt'
+
+        def f = new File(dictPath)
+        f.getParentFile().mkdirs()
+
+
+        def key =  genKey()
+        print("key = " + key)
+
+        //打点
+        def  String[] events = [
+                "Dummy_Trigger_Update",
+                "Dummy_Update_Success",
+                "Trigger_Update",
+                "Update_Success",
+                "Open_Register",
+                "Register_success",
+                "Login",
+                "Enter_Lobby",
+                "Open_Payment",
+                "Payment_Amount",
+                "Open_TPR",
+                "Tpr_Amount",
+                "TPR_Count",
+                "TPR_PAY",
+                "Payment_Success",
+                "Pay_Success",
+                "non_organic_check",
+                "non_organic_check_fail",
+                "v_id_json",
+                "v_id_json_fail",
+                "v_getconfig",
+                "v_getconfig_fail",
+                "v_data_zip_download",
+                "v_data_zip_download_fail",
+                "a_id_json",
+                "a_id_json_fail"
+        ]
+
+        def wordList = new ArrayList()
+
+        def spaceStr = new StringBuilder()
+
+        for (int i = 0; i < events.length; i++) {
+            def word = new StringBuilder()
+            spaceStr.length =  0;
+            for(int k=0;k<40-events[i].length();k++){
+                spaceStr.append(" ")
+            }
+            word.append(events[i]).append(spaceStr.toString()).append(encode(events[i],key))
+            wordList.add(word.toString())
+        }
+
+        //写到文件中
+        f.withWriter("UTF-8") {
+            it.write("key = "+ key+"\n\n")
+            it.write(wordList.join(System.lineSeparator()))
+        }
+    }
+
+}
+
+
+def String genKey() {
+    String key = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    ArrayList<String> keyList = new ArrayList<>();
+    for (int i = 0; i < key.length(); i++) {
+        keyList.add(String.valueOf(key.charAt(i)));
+    }
+    Collections.shuffle(keyList);//打乱
+    StringBuilder result = new StringBuilder();
+    for (String i : keyList) {
+        result.append(i);
+    }
+    return result.toString();
+}
+
+
+//加密字符串
+def String encode(String text,String key){
+    StringBuilder stringBuilder = new StringBuilder();
+    for (int i=0;i<text.length();i++){
+        String c = new String(text.charAt(i))
+        int index = key.indexOf(c);
+        if (index!=-1){
+            index++;
+            if (index>=key.length()){
+                index = 0;
+            }
+            stringBuilder.append(key.charAt(index));
+        }else{
+            stringBuilder.append(c);
+        }
+
+    }
+    return stringBuilder.toString();
+}

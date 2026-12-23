@@ -1,0 +1,83 @@
+ext {
+    //需要批量重命名的Been路径
+    renameBeenPath = "src/main/java/com/DOTLESS/gala/bean"
+    //Been对象名字以什么字符串结尾, 默认Been, 例如设为Beax, 则所有Been都会以Beax结尾, 如GoodsBeax.kt
+    beenNameSuffix = "Bear"
+    //Been名字的前缀, 例如KoGoodsBeen
+    beenPrefix = "Ko"
+    //Been对象 Been的前面加的字符串 KoGoodsFishBeen
+    beenMidfix = "Fish"
+    //特殊的Been比配
+//    specialBeensMatcher = ["**/*Been.kt",  "**/*Been.java"]
+}
+
+task renameBeenProcesser {
+    doLast {
+        FileTree beenTree = fileTree(renameBeenPath) {
+            include '**/*.java'
+            include '**/*.kt'
+//            include specialBeensMatcher
+        }
+        def start = System.currentTimeMillis()
+        println(">>>>>> renameBeenProcesser start")
+        beenTree.each { File beenFile ->
+            //println(beenFile.path + " Processing...")
+            def sname = beenFile.name
+            def fileEx = sname.substring(sname.lastIndexOf("."))
+            sname = sname.replace(fileEx, "")
+            def tName = ""
+//            if (sname.endsWith("Been")) {
+//                tName = beenPrefix + sname.replace("Been", beenMidfix + beenNameSuffix)
+//            } else if (sname.endsWith("Bean")) {
+//                tName = beenPrefix + sname.replace("Bean", beenMidfix + beenNameSuffix)
+//            } else {
+                tName = beenPrefix + sname + beenMidfix + beenNameSuffix
+//            }
+            beenFile.renameTo(beenFile.parentFile.path + File.separator + tName + fileEx)
+            //生成一个文件树,替换import后面的路径
+            FileTree processTree = fileTree("src") {
+                include '**/*.java'
+                include '**/*.kt'
+                include '**/layout/*.xml'
+            }
+            processTree.each { File f ->
+                ImportBeenReplacer(f.path, sname, tName)
+            }
+        }
+        def cost = (System.currentTimeMillis() - start) / 1000
+        println(">>>>>> renameBeenProcesser end(cost:${cost}s)")
+    }
+}
+
+//替换有导入目标been的文件内容
+def ImportBeenReplacer(String filePath, sourceBeenName, targetBeenName) {
+    def readerString = ""
+    def hasReplace = false
+    def xml = filePath.endsWith(".xml")
+    file(filePath).withReader('UTF-8') { reader ->
+        reader.eachLine {String it ->
+            if (it.find(sourceBeenName)) {
+                if (xml) {
+                    //println("###$filePath: $sourceBeenName->$targetBeenName")
+                    it = it.replaceAll("(?<![a-zA-Z0-9]+)(?<=[\\.]+)$sourceBeenName(?=[ \"\\./>]*)(?![a-zA-Z0-9]+)", targetBeenName)
+                } else {
+                    it = it.replaceAll("(?<![a-zA-Z0-9]+)(?<=[ \\.<:\\s\\,(]+)$sourceBeenName(?=[ \"\\.>\\?\\:\\(]*)(?![a-zA-Z0-9]+)", targetBeenName)
+                }
+                hasReplace = true
+            }
+            readerString <<= it
+            readerString << '\n'
+        }
+    }
+    if (hasReplace) {
+        if(readerString.toString().endsWith("\n")) readerString = readerString.subSequence(0, readerString.length() - 1)
+        //替换文件
+        //println(filePath + " has replace been.")
+        file(filePath).withWriter('UTF-8') {
+            writer ->
+                writer.append(readerString)
+        }
+    }
+}
+
+

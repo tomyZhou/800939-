@@ -1,0 +1,252 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+apply from: "task-rename-bean.gradle"
+apply from: "task-generate-dic.gradle"
+apply from: "task-rename-xml.gradle"
+apply from: "task-un-rename-xml.gradle"
+apply from: "task-generate-event-key-mapping.gradle"
+apply plugin: 'com.google.gms.google-services'
+
+
+android {
+    namespace 'com.xvnjxgv.twoghzr'
+    compileSdk 36
+
+    signingConfigs {
+        sign {
+            storeFile file(STORE_FILE)
+            storePassword STORE_PASSWORD
+            keyAlias KEY_ALIAS
+            keyPassword KEY_PASSWORD
+            v1SigningEnabled true
+            v2SigningEnabled true
+        }
+    }
+
+    buildFeatures {
+        viewBinding true
+    }
+
+    defaultConfig {
+        applicationId "com.xvnjxgv.twoghzr"
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName "1.0"
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        externalNativeBuild {
+            cmake {
+                targets "cocos"
+                arguments "-DRES_DIR=${RES_PATH}", "-DCOCOS_X_PATH=${COCOS_ENGINE_PATH}", "-DANDROID_STL=c++_static", "-DANDROID_TOOLCHAIN=clang", "-DANDROID_ARM_NEON=TRUE", "-DANDROID_LD=gold",
+                        "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON"
+            }
+
+            ndk {
+                abiFilters 'arm64-v8a', 'armeabi-v7a'
+            }
+        }
+        vectorDrawables {
+            useSupportLibrary true
+        }
+    }
+
+    buildTypes {
+        debug {
+            debuggable true
+            jniDebuggable false
+            renderscriptDebuggable false
+            minifyEnabled true
+            shrinkResources true
+            zipAlignEnabled true
+            signingConfig signingConfigs.sign
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+
+        }
+        release {
+            debuggable false
+            jniDebuggable false
+            renderscriptDebuggable false
+            minifyEnabled true
+            shrinkResources true
+            zipAlignEnabled true
+            signingConfig signingConfigs.sign
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+
+        }
+    }
+
+    sourceSets.main {
+        jniLibs.srcDirs = ['libs']
+        res.srcDirs += ['src/main/res']
+        res.srcDirs "../source/res", 'res'
+        assets.srcDir "../source/assets"
+    }
+
+    flavorDimensions "platform"
+
+    productFlavors {
+        dev {
+            dimension "platform"
+            applicationId "com.xvnjxgv.twoghzr"
+            versionCode 3
+            versionName "1.3"
+
+            buildConfigField "String", "appFlyKey", "\"BtfFN6TCh7k58ZQMqoJBVP\""
+
+            buildConfigField "Boolean", "nonOrganiceModel", "false"
+
+            buildConfigField "long","time","1697175639000"
+
+            buildConfigField "String", "GAME_ID", "\"${GAME_ID}\""
+
+            buildConfigField "String", "GAME_URL", "\"${GAME_URL}\""
+
+            manifestPlaceholders = [
+                    APP_NAME: "@string/app_name_debug"
+            ]
+        }
+
+        publish {
+            dimension "platform"
+            applicationId "com.xvnjxgv.twoghzr"
+            versionCode 9
+            versionName "9"
+
+            buildConfigField "String", "appFlyKey", "\"BtfFN6TCh7k58ZQMqoJBVP\""
+
+            buildConfigField "Boolean", "nonOrganiceModel", "false"
+
+            buildConfigField "long","time","1697084946000"
+
+            buildConfigField "String", "GAME_ID", "\"${GAME_ID}\""
+
+
+            buildConfigField "String", "GAME_URL", "\"${GAME_URL}\""
+
+            manifestPlaceholders = [
+                    APP_NAME: "@string/app_name"
+            ]
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    sourceSets {
+        main {
+            jniLibs.srcDirs = ['libs']
+        }
+    }
+
+
+    externalNativeBuild {
+        cmake {
+            path "../CMakeLists.txt"
+        }
+    }
+
+    kotlinOptions {
+        jvmTarget = '1.8'
+    }
+
+    viewBinding {
+        enabled = true
+    }
+
+    lint {
+        baseline = file("lint-baseline.xml")
+    }
+    buildFeatures {
+        compose true
+        buildConfig  true
+    }
+    composeOptions {
+        kotlinCompilerExtensionVersion '1.4.3'
+    }
+    packagingOptions {
+        resources {
+            excludes += '/META-INF/{AL2.0,LGPL2.1}'
+        }
+    }
+}
+
+// 加入混淆配置
+//BlackObfuscator {
+//    // 是否启用
+//    enabled false
+//    // 混淆深度
+//    depth 2
+//    // 需要混淆的包或者类(匹配前面一段)
+//    obfClass = ["com.finshing.ntriois.bois"] //也可以写多个，用逗号分开
+//    // blackClass中的包或者类不会进行混淆(匹配前面一段)
+////    blackClass = ["top.niunaijun.black"]
+//}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
+
+    implementation "androidx.activity:activity-compose:1.5.1"
+    implementation "androidx.compose.ui:ui:${compose_version}"
+    implementation "androidx.compose.ui:ui-tooling-preview:${compose_version}"
+    implementation "androidx.compose.foundation:foundation:${compose_version}"
+    implementation "androidx.compose.material:material:${compose_version}"
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.6.1'
+    implementation platform('androidx.compose:compose-bom:2023.03.00')
+    implementation 'androidx.compose.ui:ui-graphics'
+    implementation 'androidx.compose.material3:material3'
+    androidTestImplementation platform('androidx.compose:compose-bom:2023.03.00')
+    androidTestImplementation 'androidx.compose.ui:ui-test-junit4'
+    debugImplementation "androidx.compose.ui:ui-tooling:${compose_version}"
+    debugImplementation "androidx.compose.ui:ui-test-manifest:${compose_version}"
+    implementation("androidx.compose.foundation:foundation:${compose_version}")
+    implementation("androidx.compose.material:material:${compose_version}")
+    implementation 'androidx.core:core-ktx:1.3.1'
+    implementation 'androidx.appcompat:appcompat:1.3.1'
+    implementation 'com.google.android.material:material:1.7.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'androidx.navigation:navigation-fragment-ktx:2.5.3'
+    implementation 'androidx.navigation:navigation-ui-ktx:2.5.3'
+    implementation 'com.squareup.retrofit2:retrofit:2.8.1'
+    implementation 'com.squareup.retrofit2:converter-gson:2.8.1'
+    implementation 'com.squareup.retrofit2:converter-scalars:2.8.1'
+    implementation 'com.squareup.okhttp3:logging-interceptor:4.9.0'
+
+
+    implementation fileTree(dir: '../libs', include: ['*.jar', '*.aar'])
+    implementation fileTree(dir: 'libs', include: ['*.jar', '*.aar'])
+    implementation fileTree(dir: "${COCOS_ENGINE_PATH}/cocos/platlform/android/java/libs", includes: ['*.jar'])
+    implementation project(':libservice')
+    implementation project(':libcocos')
+    implementation project(':videocompressor')
+    implementation project(':device')
+
+    implementation(platform("org.jetbrains.kotlin:kotlin-bom:1.8.10"))
+
+    implementation 'com.google.firebase:firebase-messaging:23.0.0' //firebase 推送
+    implementation 'com.google.firebase:firebase-analytics:20.0.2' // firebase 打点
+
+    implementation 'com.google.android.gms:play-services-ads-identifier:17.0.0'
+
+
+//    implementation 'com.google.firebase:firebase-core:16.0.1'
+
+    implementation 'com.appsflyer:af-android-sdk:6.17.5'
+    implementation "com.android.installreferrer:installreferrer:2.2"
+
+    //AndServer
+//    implementation 'com.yanzhenjie.andserver:api:2.1.10'
+//    annotationProcessor 'com.yanzhenjie.andserver:processor:2.1.10'
+
+    implementation 'com.blankj:utilcode:1.30.7'
+    implementation 'org.jsoup:jsoup:1.13.1'
+
+}

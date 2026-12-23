@@ -1,0 +1,25 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        google()
+        mavenCentral()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = "800939"
+include ':app'
+include ':videocompressor' //视频压缩
+
+include (':libcocos')
+//将cocos项目引进来 D:\ProgramFiles\CocosDashboard\resources\.editors\Creator\3.6.1\resources\resources\3d\engine\native\cocos\platform\android\libcocos2dx
+project(':libcocos').projectDir = new File(COCOS_ENGINE_PATH,'cocos/platform/android/libcocos2dx')
+
+
+include(':libservice')
+include ':device'

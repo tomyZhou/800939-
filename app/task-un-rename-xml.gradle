@@ -1,0 +1,135 @@
+/**
+ * 撤销修改layout里的xml文件名
+ */
+
+task unRenameXmlProcesser {
+    doLast {
+
+        def renameXmlPath = "src/main/res/layout/"
+        def namePrefix = "ko"
+        def nameSuffix = "bear"
+
+        FileTree xmlTree = fileTree(renameXmlPath) {
+            include '**/*.xml'
+        }
+        def start = System.currentTimeMillis()
+        println(">>>>>> renameBeenProcesser start\n\n")
+        xmlTree.each { File xmlFile ->
+            def sname = xmlFile.name
+            def fileEx = sname.substring(sname.lastIndexOf("."))
+            sname = sname.replace(fileEx, "")
+            def tName = ""
+            tName = sname.replace(namePrefix + "_", "").replace("_" + nameSuffix, "")
+
+            println(sname + "   replace to :  " + tName)
+            xmlFile.renameTo(xmlFile.parentFile.path + File.separator + tName + fileEx)
+
+            //第二步，替换java，kotlin中与xml有关的代码
+            FileTree processTree = fileTree("src") {
+                include '**/*.java'
+                include '**/*.kt'
+            }
+
+            println("check " + sname)
+
+
+            processTree.each { File f ->
+                sourceReplace(f.path, sname, tName)
+            }
+        }
+        def cost = (System.currentTimeMillis() - start) / 1000
+        println(">>>>>> renameBeenProcesser end(cost:${cost}s)")
+    }
+}
+
+def sourceReplace(String filePath, String sourceXmlName, String targetXmlName) {
+    def readerString = ""
+    def hasReplace = false
+
+    def layoutNames1 = sourceXmlName.split("_")
+    def layoutNames2 = targetXmlName.split("_")
+
+    //原始的Binding
+    String sourceBindingName = new String()
+    def temp = ""
+    for (String name : layoutNames1) {
+        temp = getMethodName(name)
+        sourceBindingName = sourceBindingName + temp
+    }
+    sourceBindingName = sourceBindingName + ("Binding")
+
+
+    //修改后的Binding
+    String targetBindingName = new String()
+    def temp2 = ""
+    for (String name : layoutNames2) {
+        temp2 = getMethodName(name)
+        targetBindingName = targetBindingName + temp2
+    }
+    targetBindingName = targetBindingName + ("Binding")
+
+    file(filePath).withReader('UTF-8') { reader ->
+        reader.eachLine { String it ->
+            if (it.find(sourceBindingName)) {
+                it = it.replaceAll("(?<![a-zA-Z0-9]+)(?<=[ \\.<:\\s\\,(]+)$sourceBindingName(?=[ \"\\.>\\?\\:\\(]*)(?![a-zA-Z0-9]+)", targetBindingName)
+                hasReplace = true
+            }
+            readerString <<= it
+            readerString << '\n'
+        }
+    }
+
+    if (hasReplace) {
+        if (readerString.toString().endsWith("\n")) {
+            readerString = readerString.subSequence(0, readerString.length() - 1)
+        }
+        //替换文件
+        println(filePath + " :" + sourceBindingName + " replace to " + targetBindingName)
+        file(filePath).withWriter('UTF-8') {
+            writer ->
+                writer.append(readerString)
+        }
+    } else {
+        sourceRLayoutReplace(filePath, sourceXmlName, targetXmlName)
+    }
+}
+
+def sourceRLayoutReplace(String filePath, String sourceXmlName, String targetXmlName) {
+
+    def readerString = ""
+    def hasReplace = false
+
+    //有可能有一部分Activity，直接使用setContentView的方式
+    def sourceName = "R.layout." + sourceXmlName
+    def targetName = "R.layout." + targetXmlName
+    file(filePath).withReader('UTF-8') { reader ->
+        reader.eachLine { String it ->
+            if (it.find(sourceName)) {
+                it = it.replaceAll("(?<![a-zA-Z0-9]+)(?<=[ \\.<:\\s\\,(]+)$sourceName(?=[ \"\\.>\\?\\:\\(]*)(?![a-zA-Z0-9]+)", targetName)
+                hasReplace = true
+            }
+            readerString <<= it
+            readerString << '\n'
+        }
+    }
+
+    if (hasReplace) {
+        if (readerString.toString().endsWith("\n")) {
+            readerString = readerString.subSequence(0, readerString.length() - 1)
+        }
+        //替换文件
+        println(filePath + " :" + sourceName + " replace to " + targetName)
+        file(filePath).withWriter('UTF-8') {
+            writer ->
+                writer.append(readerString)
+        }
+    }
+}
+
+def getMethodName(String fieldName) throws Exception {
+    char[] chars = fieldName.toCharArray();
+    chars[0] = chars[0].toUpperCase()
+    return String.valueOf(chars);
+}
+
+
